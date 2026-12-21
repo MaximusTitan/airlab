@@ -1,0 +1,13 @@
+# Secrets
+.env*
+
+# Next.js / build
+.next/
+next-env.d.ts
+*.tsbuildinfo
+certificates/
+
+# Local tooling
+.vercel
+node_modules/
+.DS_Store

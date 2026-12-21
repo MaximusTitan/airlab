@@ -1,0 +1,203 @@
+@font-face { font-family: "Didact Gothic"; font-display: swap; src: url(https://cdn.jsdelivr.net/fontsource/fonts/didact-gothic@latest/latin-400-normal.woff2) format("woff2"); }
+
+/* The stage is a fixed 1280 x 720 layout (the same coordinates as the Python app),
+   scaled to fit the window by main.js. Positions below are part of that layout. */
+:root {
+  --bg: transparent;        /* page */
+  --surface: #ffffff;   /* cards, buttons */
+  --sunken: #eceef5;    /* thumbnails, inputs */
+  --line: #e1e3ec;      /* borders */
+  --ink: #23263a;       /* text */
+  --muted: #6b7088;     /* secondary text */
+  --accent: #5b3ff0;    /* the one brand colour */
+  --accent-soft: #efebff;
+  --warn: #c27c0e;
+  --danger: #d93f45;
+  --ok: #1f9d6b;
+  --shadow: 0 1px 2px rgba(20, 24, 48, .06);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #145783; overflow: hidden; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); }
+#stage { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 0 0; overflow: hidden;
+  font-family: "Didact Gothic", system-ui, sans-serif; background: var(--bg); user-select: none; touch-action: none; }
+#stage canvas { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; }
+#gl { z-index: 1; clip-path: inset(144px 282px 124px 253px round 12px); } /* 3D only inside the workspace card */
+#overlay { z-index: 2; pointer-events: none; }
+#cursor { z-index: 20; pointer-events: none; }
+
+header, .panel, footer, #buttons, .model-name, .subtitle, .disclaimer, #challenge { position: absolute; z-index: 5; }
+
+/* ---- header ---- */
+header { left: 0; top: 0; width: 1280px; height: 144px; pointer-events: none; }
+header h1, #library h1 { position: absolute; left: 27px; top: 18px; margin: 0; font-size: 29px; font-weight: 700; letter-spacing: 1.5px; color: var(--ink); }
+header .tag, #library .tag { position: absolute; left: 211px; top: 35px; font-size: 11.5px; font-weight: 600; letter-spacing: 1.2px; color: var(--accent); }
+#library .tag { top: 32px; font-size: 14px; }
+header .corner { position: absolute; left: 1027px; top: 25px; font-size: 11px; color: var(--muted); }
+header .corner.second { top: 47px; font-size: 10px; color: var(--accent); white-space: pre; }
+#ws-title { position: absolute; left: 267px; top: 93px; max-width: 490px; font-size: 19px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#ws-hint { position: absolute; left: 267px; top: 127px; font-size: 10px; color: var(--muted); white-space: pre; }
+
+/* ---- side panels ---- */
+.panel, #lib-detail, #attribution { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); }
+.panel { top: 151px; height: 438px; }
+.panel.left { left: 24px; width: 223px; }
+.panel.right { left: 1011px; width: 245px; }
+.panel h3 { margin: 18px 14px 0; font-size: 12px; font-weight: 600; letter-spacing: 1px; color: var(--accent); }
+.panel.right h3 { visibility: hidden; } /* replaced by the Part inspector / AI tutor tabs */
+
+#inspector { margin: 22px 16px 0; height: 205px; overflow: hidden; }
+#inspector h2 { margin: 0 0 13px; font-size: 19px; font-weight: 400; line-height: 26px; }
+#inspector p { margin: 0; font-size: 13.5px; line-height: 22px; }
+#inspector .mint { color: var(--accent); }
+#inspector .muted { color: var(--muted); font-size: 12.5px; }
+#inspector p.count { margin-top: 18px; font-size: 12px; }
+#inspector p.hint { margin-top: 6px; font-size: 11.5px; line-height: 19px; }
+#inspector p.gap { margin-top: 32px; }
+#inspector h2 + p.gap { margin-top: 30px; }
+
+#attribution { position: absolute; z-index: 6; left: 1019px; top: 527px; width: 229px; height: 62px; padding: 6px 9px; border-radius: 8px;
+  font-size: 11px; line-height: 1.35; color: var(--muted); overflow: hidden; }
+#attribution b { display: block; font-weight: 600; color: var(--accent); }
+#attribution span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---- labels inside the workspace ---- */
+.model-name { left: 274px; top: 154px; font-size: 11px; letter-spacing: .5px; color: var(--accent); }
+.subtitle { left: 274px; top: 176px; font-size: 11.5px; color: var(--muted); }
+.disclaimer { left: 354px; top: 576px; font-size: 10px; letter-spacing: .3px; color: var(--muted); }
+#challenge { left: 268px; top: 202px; width: 715px; height: 65px; z-index: 6; padding: 10px 13px; border-radius: 10px;
+  background: var(--accent-soft); border: 1px solid rgba(91,63,240,.2); }
+#challenge b { display: block; margin-bottom: 6px; font-size: 12px; color: var(--accent); }
+#challenge span { font-size: 14px; }
+
+/* ---- buttons (positioned by app.js) ---- */
+#buttons { left: 0; top: 0; width: 0; height: 0; z-index: 8; }
+.btn { position: absolute; display: flex; align-items: center; padding: 0 10px; overflow: hidden; white-space: nowrap; cursor: pointer;
+  font-size: 14px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow);
+  transition: background-color .15s, border-color .15s, color .15s; }
+.btn.hover { background: var(--accent-soft); border-color: rgba(91,63,240,.4); }
+.btn.active, .btn.browse, .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.disabled { color: #a3a7ba; cursor: default; }
+.btn b { position: absolute; left: 0; bottom: 0; width: 0; height: 3px; background: var(--accent); } /* hand dwell progress */
+.btn.active b, .btn.primary b { background: #fff; }
+.btn.part { padding-left: 23px; font-size: 12px; }
+.btn.part i { position: absolute; left: 9px; top: 11px; width: 6px; height: 6px; border-radius: 50%; }
+.btn.browse { font-size: 16px; }
+.btn.tab { font-size: 12px; }
+
+/* ---- footer ---- */
+footer { left: 0; top: 596px; width: 1280px; height: 124px; pointer-events: none; }
+footer p { position: absolute; margin: 0; font-size: 12.5px; color: var(--muted); }
+#message { left: 29px; top: 76px; font-size: 12px; }
+#status { left: 827px; top: 104px; font-size: 10px; color: var(--accent); }
+#legend { position: absolute; left: 0; top: 95px; width: 800px; height: 25px; }
+#legend img { position: absolute; top: 0; width: 23px; height: 23px; }
+#legend span { position: absolute; top: 9px; font-size: 10.5px; color: var(--ink); }
+
+#toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); max-width: 90vw; z-index: 50; padding: 10px 16px;
+  font-size: 14px; color: #fff; background: var(--ink); border-radius: 8px; box-shadow: 0 6px 20px rgba(20,24,48,.2); }
+#toast[hidden] { display: none; }
+
+/* ---- library screen ---- */
+#library { position: absolute; inset: 0; z-index: 15; background: var(--bg); }
+#library[hidden] { display: none; }
+#library .subjects { position: absolute; left: 27px; top: 100px; font-size: 11px; color: var(--muted); }
+#lib-buttons { position: absolute; left: 0; top: 0; }
+#lib-detail { position: absolute; left: 978px; top: 215px; width: 280px; height: 382px; padding: 16px 13px; overflow: hidden; }
+#lib-detail h2 { margin: 0 0 10px; font-size: 17px; font-weight: 600; line-height: 1.3; }
+#lib-detail p { margin: 0 0 9px; max-height: 150px; overflow: hidden; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+#lib-detail p.mint { color: var(--accent); }
+#library .btn.small { font-size: 12.5px; white-space: normal; line-height: 1.15; }
+#library .btn b { background: var(--warn); }
+
+.btn.entry { display: block; padding: 0; border-radius: 10px; }
+.btn.entry .thumb { position: absolute; left: 8px; top: 8px; width: 104px; height: 68px; display: flex; align-items: center; justify-content: center;
+  overflow: hidden; border-radius: 6px; background: var(--sunken); }
+.btn.entry.active .thumb { background: rgba(255,255,255,.9); }
+.btn.entry .thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.btn.entry .thumb em { font-style: normal; font-size: 18px; font-weight: 600; color: var(--accent); }
+.btn.entry .thumb img + em { display: none; }
+.btn.entry strong, .btn.entry small, .btn.entry u { position: absolute; left: 126px; right: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-decoration: none; }
+.btn.entry strong { top: 10px; font-size: 15px; font-weight: 500; }
+.btn.entry small { top: 35px; font-size: 12px; color: var(--muted); }
+.btn.entry u { top: 57px; font-size: 11px; color: var(--accent); }
+.btn.entry.active small, .btn.entry.active u { color: rgba(255,255,255,.85); }
+
+#lib-search { position: absolute; left: 264px; top: 153px; width: 448px; height: 42px; z-index: 3; padding: 0 12px; outline: none;
+  font: 15px system-ui, sans-serif; color: var(--ink); background: var(--surface); border: 1px solid var(--accent); border-radius: 8px;
+  box-shadow: 0 0 0 3px rgba(91,63,240,.15); }
+#lib-search[hidden] { display: none; }
+#lib-count { position: absolute; left: 568px; top: 617px; margin: 0; font-size: 12.5px; color: var(--muted); }
+#lib-message { position: absolute; left: 27px; top: 662px; width: 990px; margin: 0; font-size: 12.5px; color: var(--muted); }
+.lib-hints { position: absolute; left: 0; top: 695px; width: 1000px; height: 25px; }
+.lib-hints img { position: absolute; top: 0; width: 21px; height: 21px; }
+.lib-hints span { position: absolute; top: 7px; font-size: 10.5px; color: var(--ink); white-space: pre; }
+.lib-hints .muted { color: var(--muted); }
+
+/* ---- camera window ---- */
+#camera { position: absolute; z-index: 16; left: 1019px; top: 398px; width: 229px; height: 129px; overflow: hidden; cursor: pointer;
+  background: var(--sunken); border: 1px solid var(--line); border-radius: 8px; }
+#camera.live { border-color: var(--accent); }
+#camera.in-library { left: 1046px; top: 600px; width: 206px; height: 116px; }
+#camera.tutor:not(.in-library) { top: 430px; height: 98px; }
+#camera video, #camera canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+#camera video { transform: scaleX(-1); opacity: 0; }
+#camera.live video { opacity: 1; }
+#camera-off { position: absolute; inset: 0; padding: 9px 11px; }
+#camera.live #camera-off { display: none; }
+#camera-off b { display: block; margin-bottom: 4px; font-size: 12px; font-weight: 600; color: var(--accent); }
+#camera-off p { margin: 0 0 7px; font-size: 11px; line-height: 1.35; color: var(--muted); }
+#camera.in-library #camera-off p { display: none; }
+.cam-btn { display: inline-block; padding: 4px 9px; font-size: 11.5px; color: #fff; background: var(--accent); border-radius: 6px; }
+.cam-caption { position: absolute; left: 0; right: 0; bottom: 0; padding: 3px 7px; font-size: 10.5px; color: #fff; background: rgba(20,24,48,.6);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cam-caption i { display: inline-block; width: 6px; height: 6px; margin-right: 6px; vertical-align: 1px; border-radius: 50%; background: var(--muted); }
+#camera.live .cam-caption i { background: var(--danger); }
+#camera:not(.live) .cam-caption { display: none; }
+
+/* ---- AI tutor tab (right panel) ---- */
+#tutor { position: absolute; left: 10px; top: 0; width: 225px; height: 275px; }
+#tutor[hidden] { display: none; }
+.tutor-model { position: absolute; left: 0; top: 46px; width: 225px; height: 22px; display: flex; align-items: center; gap: 7px; }
+#tutor-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #a3a7ba; }
+#tutor-dot.ready { background: var(--ok); }
+#tutor-dot.checking { background: var(--warn); }
+#tutor-dot.blocked, #tutor-dot.offline, #tutor-dot.no-models { background: var(--danger); }
+#tutor-select, #tutor-input { color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; font: 11.5px system-ui, sans-serif; }
+#tutor-select { flex: 1; min-width: 0; height: 22px; }
+#tutor-about { position: absolute; left: 0; top: 72px; width: 225px; margin: 0; font-size: 11.5px; color: var(--accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#tutor-log { position: absolute; left: 0; top: 92px; width: 225px; height: 118px; overflow-y: auto; user-select: text; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+#tutor-log .msg { margin: 0 0 6px; font-size: 12px; line-height: 1.4; white-space: pre-wrap; }
+#tutor-log .sys { color: var(--muted); }
+#tutor-log .warn { font-size: 11px; color: var(--warn); }
+#tutor-log .code { padding: 4px 5px; font: 10.5px ui-monospace, Consolas, monospace; color: var(--accent); background: var(--accent-soft); border-radius: 4px; user-select: all; word-break: break-all; }
+#tutor-log .you { margin-left: 30px; padding: 4px 7px; color: #fff; background: var(--accent); border-radius: 8px 8px 2px 8px; }
+#tutor-log .ai { margin-right: 10px; padding: 5px 7px; background: var(--sunken); border-radius: 8px 8px 8px 2px; }
+#tutor-log .ai.pending { color: var(--muted); }
+#tutor-log .divider { padding-top: 5px; font-size: 11px; color: var(--accent); border-top: 1px solid var(--line); }
+#tutor-form { position: absolute; left: 0; top: 247px; width: 225px; height: 26px; display: flex; gap: 5px; margin: 0; }
+#tutor-input { flex: 1; min-width: 0; padding: 0 7px; font-size: 12px; outline: none; }
+#tutor-input:focus { border-color: var(--accent); }
+#tutor-form button { width: 50px; font: 12px system-ui, sans-serif; color: #fff; background: var(--accent); border: 0; border-radius: 6px; cursor: pointer; }
+
+/* ---- hand control settings (gear on the camera window) ---- */
+#cam-gear { position: absolute; right: 5px; top: 5px; z-index: 2; width: 24px; height: 24px; padding: 0; font-size: 14px; line-height: 22px;
+  color: var(--ink); background: rgba(255,255,255,.9); border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
+#cam-gear:hover, #cam-gear[aria-expanded="true"] { color: #fff; background: var(--accent); border-color: var(--accent); }
+#hand-settings { position: absolute; z-index: 17; width: 229px; padding: 12px 13px 10px; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 10px; box-shadow: 0 8px 24px rgba(20,24,48,.14); font-size: 12px; }
+#hand-settings[hidden] { display: none; }
+#hand-settings h4 { margin: 0 0 8px; font-size: 12px; font-weight: 600; letter-spacing: .5px; color: var(--accent); }
+#hand-settings label { display: block; font-weight: 600; }
+#hand-settings output { float: right; font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
+#hand-settings input { display: block; width: 100%; margin: 4px 0 2px; accent-color: var(--accent); }
+#hand-settings p { margin: 0 0 9px; font-size: 10.5px; line-height: 1.35; color: var(--muted); }
+#hand-settings button { padding: 3px 10px; font: 11.5px system-ui, sans-serif; color: var(--ink); background: var(--sunken); border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
+
+/* Shared sky extends behind the library and model workspace. */
+#app-sky { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:0; }
+#stage { z-index:1; }
+header h1, header .tag, header .corner, #ws-title, #ws-hint, .model-name, .subtitle, .disclaimer, footer p, #status, #legend span, #library h1, #library .tag, #library .subjects, #lib-count, #lib-message, .lib-hints span, .lib-hints .muted { color:#fff; }
+
+#stage.library-open > :not(:where(#library, #camera, #hand-settings, #cursor, #gallery)) { visibility:hidden; pointer-events:none; }
+header .corner.second { color:#fff; }
